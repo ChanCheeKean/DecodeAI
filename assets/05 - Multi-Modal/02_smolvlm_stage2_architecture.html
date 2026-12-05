@@ -1,0 +1,161 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{
+    --ink:#1f2328; --muted:#5b6470; --line:#9aa3ad;
+    --frozen-bg:#e8eef7; --frozen-bd:#6b8bb8;
+    --proc-bg:#f1ecf9; --proc-bd:#8a6cc2;
+    --train-bg:#fff1e3; --train-bd:#e0862d;
+    --data-bg:#ffffff; --data-bd:#c3c9d0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  #fig{width:1040px;padding:28px 32px 24px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+  .col{display:flex;flex-direction:column;align-items:center}
+  .head{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .box{width:100%;border:1.5px solid var(--data-bd);background:var(--data-bg);border-radius:8px;padding:9px 12px;text-align:center}
+  .box .t{font-weight:600;font-size:14px}
+  .box .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .box code,.seq code,.foot code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px}
+  .shape{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink);margin-top:3px}
+  .frozen{background:var(--frozen-bg);border-color:var(--frozen-bd)}
+  .proc{background:var(--proc-bg);border-color:var(--proc-bd)}
+  .train{background:var(--train-bg);border-color:var(--train-bd)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:1px;color:#fff}
+  .tag.f{background:var(--frozen-bd)} .tag.p{background:var(--proc-bd)} .tag.tr{background:var(--train-bd)}
+  .arrow{height:26px;width:2px;background:var(--line);position:relative;margin:0 auto}
+  .arrow:after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+  .lbl{font-size:11.5px;color:var(--muted);text-align:center;margin:-2px 0 2px}
+  .proc-wide{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;border:1.5px solid var(--proc-bd);background:var(--proc-bg);border-radius:10px;padding:10px 14px 12px;position:relative;margin-top:4px}
+  .proc-wide .title{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;border:1.5px solid var(--proc-bd);border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:var(--proc-bd)}
+  .proc-wide .half{text-align:center;font-size:12.5px;padding-top:6px}
+  .conn{width:100%;border:1.5px solid var(--train-bd);border-style:dashed;background:#fffaf4;border-radius:10px;padding:8px 10px 10px}
+  .conn .ct{text-align:center;font-weight:700;font-size:13.5px;margin-bottom:6px}
+  .conn .row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:4px 8px;background:#fff;border:1px solid #ead7c3;border-radius:6px;margin-top:5px}
+  .merge{position:relative;height:44px;margin-top:2px}
+  .merge svg{position:absolute;inset:0}
+  .seqwrap{border:1.5px solid var(--data-bd);border-radius:10px;padding:12px 14px 10px}
+  .seqt{font-weight:600;font-size:14px;text-align:center;margin-bottom:9px}
+  .seq{display:flex;gap:3px;align-items:stretch;justify-content:center}
+  .tok{border-radius:4px;padding:5px 6px;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+  .tok.m{background:#eceff3;border:1px solid #c3c9d0}
+  .tok.v{background:#dbe7f6;border:1px solid var(--frozen-bd);min-width:250px;font-weight:600}
+  .tok.q{background:#f4f6f8;border:1px solid #c3c9d0;min-width:120px}
+  .tok.a{background:var(--train-bg);border:1.5px solid var(--train-bd);font-weight:700}
+  .brace{display:flex;gap:3px;justify-content:center;margin-top:6px;font-size:11.5px}
+  .brace div{border-top:2px solid;padding-top:3px;text-align:center}
+  .center{display:flex;flex-direction:column;align-items:center;width:62%;margin:0 auto}
+  .legend{display:flex;gap:22px;justify-content:center;margin-top:16px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;border:1.5px solid}
+  .seq{gap:8px}
+  .grp .toks{display:flex;gap:3px}
+  .grp .ul{border-top:2px solid;margin-top:6px;padding-top:3px;font-size:11.5px;text-align:center}
+  .g1 .ul{border-color:#9aa3ad;color:var(--muted)}
+  .g2 .ul{border-color:var(--train-bd);color:var(--train-bd);font-weight:700}
+  .tok.v{min-width:200px} .tok.q{min-width:110px}
+  .note{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+</style></head><body>
+<div id="fig">
+  <h1>SmolVLM-500M in Stage 2 (visual instruction tuning)</h1>
+  <div class="sub">One ChartQA example, one 512&nbsp;px tile. Shapes are per example, batch dimension dropped.</div>
+
+  <div class="cols">
+    <div class="col"><div class="head">Image path</div>
+      <div class="box"><div class="t">Chart image</div><div class="shape">800 × 557 px</div></div>
+    </div>
+    <div class="col"><div class="head">Text path</div>
+      <div class="box"><div class="t">Question</div><div class="d">"What is the value for 2019?" + answer hint</div></div>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:0">
+    <div class="col"><div class="arrow"></div></div><div class="col"><div class="arrow"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="proc-wide">
+      <div class="title">PROCESSOR · not trained</div>
+      <div class="half">resize → one 512 × 512 tile<div class="shape">pixel_values (1, 3, 512, 512)</div></div>
+      <div class="half">chat template writes one <code>&lt;image&gt;</code>, expanded to 64 slots<div class="shape">input_ids (105,) · 64 × id 49190</div></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="arrow"></div>
+      <div class="box frozen"><div class="t">vision_model · SigLIP <span class="tag f">FROZEN · 86M</span></div><div class="d">16 px patches, 32 × 32 grid</div></div>
+      <div class="arrow"></div>
+      <div class="box"><div class="t">patch features</div><div class="shape">(N = 1024, 768)</div></div>
+      <div class="arrow"></div>
+      <div class="conn">
+        <div class="ct">connector <span class="tag tr" style="background:#c9a07a">FROZEN or LOW LR · 11.8M</span></div>
+        <div class="row"><span><b>pixel shuffle</b> s = 4 · fold 4×4 patches into channels</span><span class="shape">(64, 12288)</span></div>
+        <div class="row"><span><b>modality_proj</b> · one linear, no bias</span><span class="shape">(64, 960)</span></div>
+      </div>
+      <div class="arrow"></div>
+      <div class="box frozen" style="background:#dbe7f6"><div class="t">visual tokens</div><div class="shape">(K = 64, 960)</div></div>
+    </div>
+    <div class="col">
+      <div class="arrow"></div>
+      <div class="box frozen"><div class="t">text_model embedding table <span class="tag f">FROZEN</span></div><div class="d">embeds every id, <code>&lt;image&gt;</code> slots included</div></div>
+      <div class="arrow"></div>
+      <div class="box"><div class="t">text embeddings</div><div class="shape">(T = 105, 960)</div></div>
+      <div style="flex:1;width:2px;background:var(--line)"></div>
+    </div>
+  </div>
+
+  <div class="merge">
+    <svg viewBox="0 0 976 44" preserveAspectRatio="none">
+      <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="8" orient="auto"><path d="M0,0 L10,0 L5,9 z" fill="#9aa3ad" transform="rotate(-90 5 5)"/></marker></defs>
+      <path d="M230 0 V20 H488 V36" stroke="#9aa3ad" stroke-width="2" fill="none"/>
+      <path d="M746 0 V20 H488" stroke="#9aa3ad" stroke-width="2" fill="none"/>
+      <path d="M482 34 L488 43 L494 34 z" fill="#9aa3ad"/>
+    </svg>
+  </div>
+
+  <div class="seqwrap">
+    <div class="seqt">inputs_merger(): visual tokens overwrite the 64 <code>&lt;image&gt;</code> rows, in order → inputs_embeds (105, 960)</div>
+    <div class="seq">
+      <div class="grp g1">
+        <div class="toks">
+          <div class="tok m">User:</div>
+          <div class="tok m"><code>&lt;fake&gt;</code></div>
+          <div class="tok m"><code>&lt;global-img&gt;</code></div>
+          <div class="tok v">64 visual tokens</div>
+          <div class="tok m"><code>&lt;fake&gt;</code></div>
+          <div class="tok q">question + hint</div>
+          <div class="tok m"><code>&lt;eou&gt;</code></div>
+          <div class="tok m">Assistant:</div>
+        </div>
+        <div class="ul">prompt + image · labels = −100 (never a target)</div>
+      </div>
+      <div class="grp g2">
+        <div class="toks">
+          <div class="tok a">163</div>
+          <div class="tok a"><code>&lt;eou&gt;</code></div>
+        </div>
+        <div class="ul">answer · supervised</div>
+      </div>
+    </div>
+    <div class="note"><code>&lt;fake&gt;</code> = <code>&lt;fake_token_around_image&gt;</code> &nbsp;·&nbsp; <code>&lt;eou&gt;</code> = <code>&lt;end_of_utterance&gt;</code></div>
+  </div>
+
+  <div class="center">
+    <div class="arrow"></div>
+    <div class="box train"><div class="t">text_model · SmolLM2-360M <span class="tag tr">LoRA on q/k/v/o · 362M base</span></div><div class="d">base weights frozen, rank-16 adapters trained</div></div>
+    <div class="arrow"></div>
+    <div class="box"><div class="t">next-token cross-entropy on the answer tokens only</div><div class="d">gradients reach the LoRA adapters (and the connector, if unfrozen)</div></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--proc-bg);border-color:var(--proc-bd)"></i>processor (no weights)</span>
+    <span><i class="sw" style="background:var(--frozen-bg);border-color:var(--frozen-bd)"></i>frozen</span>
+    <span><i class="sw" style="background:#fffaf4;border-color:var(--train-bd);border-style:dashed"></i>optional, low LR</span>
+    <span><i class="sw" style="background:var(--train-bg);border-color:var(--train-bd)"></i>trained</span>
+  </div>
+</div>
+</body></html>

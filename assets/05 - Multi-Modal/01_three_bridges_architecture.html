@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{
+    --ink:#1f2328; --muted:#5b6470; --line:#9aa3ad;
+    --frozen-bg:#e8eef7; --frozen-bd:#6b8bb8;
+    --proc-bg:#f1ecf9; --proc-bd:#8a6cc2;
+    --train-bg:#fff1e3; --train-bd:#e0862d;
+    --data-bg:#ffffff; --data-bd:#c3c9d0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  #fig{width:1040px;padding:28px 32px 24px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+  .col{display:flex;flex-direction:column;align-items:center}
+  .head{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .box{width:100%;border:1.5px solid var(--data-bd);background:var(--data-bg);border-radius:8px;padding:9px 12px;text-align:center}
+  .box .t{font-weight:600;font-size:14px}
+  .box .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .box code,.seq code,.foot code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px}
+  .shape{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink);margin-top:3px}
+  .frozen{background:var(--frozen-bg);border-color:var(--frozen-bd)}
+  .proc{background:var(--proc-bg);border-color:var(--proc-bd)}
+  .train{background:var(--train-bg);border-color:var(--train-bd)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:1px;color:#fff}
+  .tag.f{background:var(--frozen-bd)} .tag.p{background:var(--proc-bd)} .tag.tr{background:var(--train-bd)}
+  .arrow{height:26px;width:2px;background:var(--line);position:relative;margin:0 auto}
+  .arrow:after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+  .lbl{font-size:11.5px;color:var(--muted);text-align:center;margin:-2px 0 2px}
+  .proc-wide{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;border:1.5px solid var(--proc-bd);background:var(--proc-bg);border-radius:10px;padding:10px 14px 12px;position:relative;margin-top:4px}
+  .proc-wide .title{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;border:1.5px solid var(--proc-bd);border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:var(--proc-bd)}
+  .proc-wide .half{text-align:center;font-size:12.5px;padding-top:6px}
+  .conn{width:100%;border:1.5px solid var(--train-bd);border-style:dashed;background:#fffaf4;border-radius:10px;padding:8px 10px 10px}
+  .conn .ct{text-align:center;font-weight:700;font-size:13.5px;margin-bottom:6px}
+  .conn .row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:4px 8px;background:#fff;border:1px solid #ead7c3;border-radius:6px;margin-top:5px}
+  .merge{position:relative;height:44px;margin-top:2px}
+  .merge svg{position:absolute;inset:0}
+  .seqwrap{border:1.5px solid var(--data-bd);border-radius:10px;padding:12px 14px 10px}
+  .seqt{font-weight:600;font-size:14px;text-align:center;margin-bottom:9px}
+  .seq{display:flex;gap:3px;align-items:stretch;justify-content:center}
+  .tok{border-radius:4px;padding:5px 6px;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+  .tok.m{background:#eceff3;border:1px solid #c3c9d0}
+  .tok.v{background:#dbe7f6;border:1px solid var(--frozen-bd);min-width:250px;font-weight:600}
+  .tok.q{background:#f4f6f8;border:1px solid #c3c9d0;min-width:120px}
+  .tok.a{background:var(--train-bg);border:1.5px solid var(--train-bd);font-weight:700}
+  .brace{display:flex;gap:3px;justify-content:center;margin-top:6px;font-size:11.5px}
+  .brace div{border-top:2px solid;padding-top:3px;text-align:center}
+  .center{display:flex;flex-direction:column;align-items:center;width:62%;margin:0 auto}
+  .legend{display:flex;gap:22px;justify-content:center;margin-top:16px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;border:1.5px solid}
+  .seq{gap:8px}
+  .grp .toks{display:flex;gap:3px}
+  .grp .ul{border-top:2px solid;margin-top:6px;padding-top:3px;font-size:11.5px;text-align:center}
+  .g1 .ul{border-color:#9aa3ad;color:var(--muted)}
+  .g2 .ul{border-color:var(--train-bd);color:var(--train-bd);font-weight:700}
+  .tok.v{min-width:200px} .tok.q{min-width:110px}
+  .note{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+  .bridge{grid-column:1 / span 2;margin-bottom:0;border:1.5px solid var(--train-bd);background:var(--train-bg);border-radius:10px;padding:16px 14px 12px;position:relative;margin-top:4px}
+  .bridge .title{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;border:1.5px solid var(--train-bd);border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:var(--train-bd);white-space:nowrap}
+  .b3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .bcard{background:#fff;border:1px solid #ead7c3;border-radius:8px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .bt{font-weight:700;font-size:13.5px}
+  .bt .src{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:1px}
+  .grid{width:84px;height:84px;margin:9px 0 7px;border:1.5px solid #6b8bb8}
+  .g14{background-image:linear-gradient(#b9cbe3 1px,transparent 1px),linear-gradient(90deg,#b9cbe3 1px,transparent 1px);background-size:6px 6px;background-color:#e8eef7}
+  .g7{background-image:linear-gradient(#e0862d 1.5px,transparent 1.5px),linear-gradient(90deg,#e0862d 1.5px,transparent 1.5px),linear-gradient(#b9cbe3 1px,transparent 1px),linear-gradient(90deg,#b9cbe3 1px,transparent 1px);background-size:12px 12px,12px 12px,6px 6px,6px 6px;background-color:#e8eef7}
+  .perc{display:flex;align-items:center;gap:6px;margin:9px 0 7px;height:84px}
+  .qs{width:16px;height:64px;border:1.5px solid var(--train-bd);background:repeating-linear-gradient(#fff1e3 0 3px,#e0862d 3px 4px);border-radius:3px}
+  .ps{width:60px;height:60px;border:1.5px solid #6b8bb8;background-image:linear-gradient(#b9cbe3 1px,transparent 1px),linear-gradient(90deg,#b9cbe3 1px,transparent 1px);background-size:4.3px 4.3px;background-color:#e8eef7}
+  .xa{font-size:10.5px;color:var(--muted);border-bottom:1.5px solid var(--line);padding:0 2px 1px;white-space:nowrap}
+  .how{font-size:11.5px;color:var(--muted);line-height:1.4}
+  .kk{margin-top:7px;font-family:"SF Mono",Menlo,monospace;font-size:13px;font-weight:700;color:var(--train-bd)}
+  .kk span{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:11px;color:var(--muted);margin-left:6px}
+</style></head><body>
+<div id="fig">
+  <h1>Stage-1 alignment: three bridges from scratch</h1>
+  <div class="sub">Flickr8k (photo, caption) pairs. Only the bridge is trained; the vision encoder and the LLM stay frozen. Batch dimension dropped.</div>
+
+  <div class="center" style="width:46%">
+    <div class="head">Image path</div>
+    <div class="box"><div class="t">Photo</div><div class="shape">224 × 224 px</div></div>
+    <div class="arrow"></div>
+    <div class="box frozen"><div class="t">SigLIP 2 encoder <span class="tag f">FROZEN</span></div><div class="d">features precomputed once, cached for every step</div></div>
+    <div class="arrow"></div>
+    <div class="box"><div class="t">patch features</div><div class="shape">(N = 196, 768) · 14 × 14 grid</div></div>
+    <div class="arrow"></div>
+  </div>
+
+  <div class="cols">
+    <div class="bridge">
+      <div class="title">BRIDGE · trained · N = 196 patches → K visual tokens of width 896</div>
+      <div class="b3">
+        <div class="bcard">
+          <div class="bt">MLP <span class="src">LLaVA-1.5</span></div>
+          <div class="grid g14"></div>
+          <div class="how">one token per patch<br>Linear → GELU → Linear</div>
+          <div class="kk">K = 196 <span>1.5M params</span></div>
+        </div>
+        <div class="bcard">
+          <div class="bt">Pixel shuffle s = 2 <span class="src">SmolVLM / InternVL</span></div>
+          <div class="grid g7"></div>
+          <div class="how">fold each 2 × 2 block into channels<br>(49, 3072) → MLP</div>
+          <div class="kk">K = 49 <span>3.6M params</span></div>
+        </div>
+        <div class="bcard">
+          <div class="bt">Perceiver <span class="src">Flamingo</span></div>
+          <div class="perc"><div class="qs"></div><div class="xa">cross-attn ×2</div><div class="ps"></div></div>
+          <div class="how">32 learned queries read all patches<br>(attention + MLP per layer)</div>
+          <div class="kk">K = 32 <span>14.4M params</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="arrow" style="height:48px"></div>
+      <div class="box" style="background:#fff1e3;border-color:#e0862d"><div class="t">visual tokens</div><div class="shape">(K, 896) · K = 196 / 49 / 32</div></div>
+      <div style="flex:1;width:2px;background:var(--line)"></div>
+    </div>
+    <div class="col">
+      <div class="head">Text path</div>
+      <div class="box"><div class="t">Caption</div><div class="d">"a dog runs on grass"</div></div>
+      <div class="arrow"></div>
+      <div class="box"><div class="t">tokenizer</div><div class="d">caption → ids, ≤ 32 tokens</div></div>
+      <div class="arrow"></div>
+      <div class="box frozen"><div class="t">LLM embedding table <span class="tag f">FROZEN</span></div><div class="shape">text embeddings (T ≤ 32, 896)</div></div>
+    </div>
+  </div>
+
+  <div class="merge">
+    <svg viewBox="0 0 976 44" preserveAspectRatio="none">
+      <path d="M230 0 V20 H488 V36" stroke="#9aa3ad" stroke-width="2" fill="none"/>
+      <path d="M746 0 V20 H488" stroke="#9aa3ad" stroke-width="2" fill="none"/>
+      <path d="M482 34 L488 43 L494 34 z" fill="#9aa3ad"/>
+    </svg>
+  </div>
+
+  <div class="seqwrap">
+    <div class="seqt">splice(): embed the ids, then overwrite the K <code>&lt;image_pad&gt;</code> rows with the visual tokens → inputs_embeds (K + 2 + 33, 896)</div>
+    <div class="seq">
+      <div class="grp g1">
+        <div class="toks">
+          <div class="tok m"><code>&lt;vision_start&gt;</code></div>
+          <div class="tok v" style="background:#fff1e3;border-color:#e0862d">K visual tokens</div>
+          <div class="tok m"><code>&lt;vision_end&gt;</code></div>
+        </div>
+        <div class="ul">image part · labels = −100</div>
+      </div>
+      <div class="grp g2">
+        <div class="toks">
+          <div class="tok a" style="min-width:190px">a dog runs on grass</div>
+          <div class="tok a"><code>&lt;eos&gt;</code></div>
+        </div>
+        <div class="ul">caption · supervised</div>
+      </div>
+    </div>
+    <div class="note">padding after <code>&lt;eos&gt;</code> is also −100</div>
+  </div>
+
+  <div class="center">
+    <div class="arrow"></div>
+    <div class="box frozen"><div class="t">LLM · Qwen2.5-0.5B <span class="tag f">FROZEN · 494M</span></div><div class="d">reads the visual tokens as if they were words</div></div>
+    <div class="arrow"></div>
+    <div class="box"><div class="t">next-token cross-entropy on the caption tokens only</div><div class="d">gradients pass through the frozen LLM and update the bridge only</div></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--frozen-bg);border-color:var(--frozen-bd)"></i>frozen</span>
+    <span><i class="sw" style="background:var(--train-bg);border-color:var(--train-bd)"></i>trained / produced by the trained bridge</span>
+  </div>
+</div>
+</body></html>
